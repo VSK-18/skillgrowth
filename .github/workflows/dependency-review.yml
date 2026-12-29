@@ -1,0 +1,20 @@
+name: Dependency Review
+
+# Runs only on pull requests: it diffs the dependency manifests between the
+# PR's base and head, so there is nothing to compare on a push to main.
+on:
+  pull_request:
+
+# Each job grants itself only what it needs.
+permissions: {}
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1

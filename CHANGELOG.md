@@ -15,6 +15,10 @@ commit as the change, moved into a dated section when a release is cut).
   that can be imported into another skillgrowth instance. Cells that a
   spreadsheet would read as a formula (starting with `=`, `+`, `-`, `@`)
   are prefixed with an apostrophe, which import strips again.
+- Pull requests now run GitHub's
+  [dependency review](https://github.com/actions/dependency-review-action),
+  which fails the PR if it adds or upgrades a dependency with a known
+  vulnerability. An empty `.github/CODEOWNERS` is added as a placeholder.
 
 ## [0.8.1] - 2026-12-27
 

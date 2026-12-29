@@ -39,6 +39,8 @@ are read and acknowledged as soon as possible.
   from `requirements.in`), npm installs from the lockfile with
   `--ignore-scripts`, and CI runs `pip-audit`, `npm audit`, CodeQL and
   gitleaks on every push and pull request.
+- Pull requests also run GitHub's dependency review, which fails when a
+  PR adds or upgrades a dependency with a known vulnerability.
 
 ## Scope
 
