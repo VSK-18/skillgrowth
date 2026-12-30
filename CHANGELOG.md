@@ -12,6 +12,8 @@ commit as the change, moved into a dated section when a release is cut).
 ### Added
 
 - Simplified Chinese (zh-CN) UI translation, picked automatically for zh-CN/zh-SG/zh-Hans browsers.
+- Career Consult: a "Download as Markdown" button saves a conversation
+  (title, then each message with its sender and time) as a `.md` file.
 - Export skill names and categories from the Skills page as a CSV file
   that can be imported into another skillgrowth instance. Cells that a
   spreadsheet would read as a formula (starting with `=`, `+`, `-`, `@`)
