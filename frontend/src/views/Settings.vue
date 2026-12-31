@@ -1,5 +1,6 @@
 <script setup>
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { confirmAction } from '../confirm.js'
 import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -112,7 +113,7 @@ function handleImportFileChange(uploadFile) {
 
 async function submitImport() {
   if (!importFile.value) return
-  await ElMessageBox.confirm(t('settings.confirmImport'), t('profile.confirm'))
+  if (!(await confirmAction(t('settings.confirmImport'), t('profile.confirm')))) return
   importing.value = true
   try {
     const text = await importFile.value.text()
@@ -128,7 +129,7 @@ async function submitImport() {
 }
 
 async function loadSample() {
-  await ElMessageBox.confirm(t('settings.confirmLoadSample'), t('profile.confirm'))
+  if (!(await confirmAction(t('settings.confirmLoadSample'), t('profile.confirm')))) return
   loadingSample.value = true
   try {
     const counts = await api.loadSampleData()
@@ -141,7 +142,7 @@ async function loadSample() {
 }
 
 async function resetSample() {
-  await ElMessageBox.confirm(t('settings.confirmResetSample'), t('profile.confirm'))
+  if (!(await confirmAction(t('settings.confirmResetSample'), t('profile.confirm')))) return
   resettingSample.value = true
   try {
     await api.resetSampleData()
@@ -154,11 +155,11 @@ async function resetSample() {
 }
 
 async function resetAllData() {
-  await ElMessageBox.confirm(t('settings.confirmResetAll'), t('profile.confirm'), {
+  if (!(await confirmAction(t('settings.confirmResetAll'), t('profile.confirm'), {
     type: 'warning',
     confirmButtonText: t('settings.resetAllProceed'),
     cancelButtonText: t('common.cancel'),
-  })
+  }))) return
   // A second, stronger step beyond the confirm above: this is a fully
   // irreversible wipe (including the LLM connection settings), so a single
   // confirm dialog (the same one resetSample above uses for a much smaller,

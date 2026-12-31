@@ -1,5 +1,6 @@
 <script setup>
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
+import { confirmAction } from '../confirm.js'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -88,7 +89,7 @@ async function submitNewItem() {
 }
 
 async function removeItem(id) {
-  await ElMessageBox.confirm(t('portfolio.confirmDeleteItem'), t('profile.confirm'))
+  if (!(await confirmAction(t('portfolio.confirmDeleteItem'), t('profile.confirm')))) return
   try {
     await api.deletePortfolioItem(id)
     await reload()
@@ -129,7 +130,7 @@ async function submitLink(itemId) {
   }
 }
 async function removeLink(id) {
-  await ElMessageBox.confirm(t('portfolio.confirmDeleteLink'), t('profile.confirm'))
+  if (!(await confirmAction(t('portfolio.confirmDeleteLink'), t('profile.confirm')))) return
   try {
     await api.deletePortfolioLink(id)
     await reload()
@@ -166,7 +167,7 @@ async function submitFiles(itemId) {
   }
 }
 async function removeFile(id) {
-  await ElMessageBox.confirm(t('portfolio.confirmDeleteFile'), t('profile.confirm'))
+  if (!(await confirmAction(t('portfolio.confirmDeleteFile'), t('profile.confirm')))) return
   try {
     await api.deletePortfolioFile(id)
     await reload()

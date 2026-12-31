@@ -1409,7 +1409,10 @@ is one file per row/request), but it matches the natural UI action
 enforce an all-or-nothing batch: every file's size is checked against the
 10MB cap *before* any file is written to disk, so a batch containing one
 oversized file is rejected as a whole rather than leaving a partial set of
-files already written.
+files already written. The cap itself (`MAX_FILE_SIZE_BYTES`) and the
+read-and-reject step live in `app/services.py`'s `read_upload()`, which
+every upload endpoint calls before any side effect (deleting a replaced
+file, writing to disk, touching the DB).
 
 **The privacy-critical invariant**: `PortfolioItem.project_id` may only
 point at a *standalone* `Project` — one whose `employment_id` is `None`,

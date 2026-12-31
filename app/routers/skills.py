@@ -10,7 +10,7 @@ from sqlmodel import Session, func, select
 from app.db import get_session
 from app.models import Project, Skill, SkillLink
 from app.routers.backup import sample_record_ids
-from app.services import skill_experience_years, upsert_skill
+from app.services import read_upload, skill_experience_years, upsert_skill
 
 router = APIRouter(prefix="/api/skills", tags=["skills"])
 
@@ -136,7 +136,7 @@ def export_skills_csv(session: Session = Depends(get_session)) -> Response:
 @router.post("/import-csv")
 def import_skills_csv(file: UploadFile = File(...), session: Session = Depends(get_session)) -> CsvImportResult:
     try:
-        raw = file.file.read().decode("utf-8-sig")
+        raw = read_upload(file).decode("utf-8-sig")
     except UnicodeDecodeError as exc:
         raise HTTPException(
             status_code=400, detail="CSV file must be UTF-8 encoded. In Excel, save it as 'CSV UTF-8'."

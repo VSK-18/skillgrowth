@@ -10,7 +10,7 @@ from app.db import RIREKISHO_TEMPLATE_DIR, get_session
 from app.models import RirekishoTemplate
 from app.rirekisho_docx import render_rirekisho_docx
 from app.rirekisho_sample import SAMPLE_TEMPLATE_NAME, build_sample_rirekisho_template
-from app.services import attachment_headers, select_only
+from app.services import attachment_headers, read_upload, select_only
 
 router = APIRouter(prefix="/api/rirekisho-templates", tags=["rirekisho_templates"])
 
@@ -33,7 +33,7 @@ def upload_rirekisho_template(
 ) -> RirekishoTemplate:
     if not (file.filename or "").lower().endswith(".docx"):
         raise HTTPException(status_code=400, detail="Only .docx files are supported")
-    return _store_template(session, name, file.file.read())
+    return _store_template(session, name, read_upload(file))
 
 
 @router.post("/sample")

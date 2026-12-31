@@ -70,3 +70,11 @@ def test_delete_removes_template(client, sample_md_template_bytes):
     resp = client.delete(f"/api/resume-md-templates/{template['id']}")
     assert resp.status_code == 200
     assert client.get("/api/resume-md-templates").json() == []
+
+
+def test_upload_over_limit_is_rejected(client):
+    oversized = b"0" * (10 * 1024 * 1024 + 1)
+    files = {"file": ("template.md", oversized, "text/markdown")}
+    resp = client.post("/api/resume-md-templates", data={"name": "Big"}, files=files)
+    assert resp.status_code == 400
+    assert client.get("/api/resume-md-templates").json() == []

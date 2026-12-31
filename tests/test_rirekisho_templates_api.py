@@ -148,3 +148,11 @@ def test_generate_with_japanese_template_name_keeps_name_in_header(client, sampl
         "filename*=UTF-8''rirekisho-%E8%87%AA%E5%88%86%E7%94%A8_%E5%B1%A5%E6%AD%B4%E6%9B%B8.docx"
         in (resp.headers["content-disposition"])
     )
+
+
+def test_upload_over_limit_is_rejected(client):
+    oversized = b"0" * (10 * 1024 * 1024 + 1)
+    files = {"file": ("template.docx", oversized, "application/octet-stream")}
+    resp = client.post("/api/rirekisho-templates", data={"name": "Big"}, files=files)
+    assert resp.status_code == 400
+    assert client.get("/api/rirekisho-templates").json() == []

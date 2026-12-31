@@ -321,3 +321,10 @@ def test_set_skill_projects_rejects_unknown_project(client):
 def test_skill_projects_for_missing_skill_is_404(client):
     assert client.get("/api/skills/nope/projects").status_code == 404
     assert client.put("/api/skills/nope/projects", json={"project_ids": []}).status_code == 404
+
+
+def test_import_csv_over_limit_is_rejected(client):
+    oversized = b"0" * (10 * 1024 * 1024 + 1)
+    resp = client.post("/api/skills/import-csv", files={"file": ("skills.csv", oversized, "text/csv")})
+    assert resp.status_code == 400
+    assert client.get("/api/skills").json() == []

@@ -1,7 +1,7 @@
 from datetime import date, datetime, timezone
 from urllib.parse import quote
 
-from fastapi import HTTPException
+from fastapi import HTTPException, UploadFile
 from sqlmodel import Session, func, select
 
 from app import llm
@@ -12,6 +12,19 @@ from app.models import ActivityType, Employment, EvidenceEntry, Project, Setting
 # skill count over years of use. Ordered by last_observed_at so a truncation
 # drops the skills least likely to recur, not an arbitrary slice.
 MAX_SKILLS_IN_PROMPT = 300
+
+# Shared by every upload endpoint: nothing this app accepts (images, PDFs,
+# .docx/.md templates, CSV) legitimately comes anywhere near this size.
+MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024  # 10MB
+
+
+def read_upload(file: UploadFile) -> bytes:
+    """Read an upload in full, rejecting it with a 400 past MAX_FILE_SIZE_BYTES.
+    Call it before any side effect so a rejected upload stores nothing."""
+    data = file.file.read()
+    if len(data) > MAX_FILE_SIZE_BYTES:
+        raise HTTPException(status_code=400, detail=f"{file.filename}: file exceeds 10MB limit")
+    return data
 
 
 def existing_skills_payload(session: Session) -> list[dict]:

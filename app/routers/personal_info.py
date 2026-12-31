@@ -10,6 +10,7 @@ from sqlmodel import Session
 
 from app.db import PERSONAL_INFO_DIR, get_session
 from app.models import PersonalInfo
+from app.services import read_upload
 
 router = APIRouter(prefix="/api/personal-info", tags=["personal_info"])
 
@@ -51,6 +52,7 @@ def update_personal_info(payload: PersonalInfoIn, session: Session = Depends(get
 
 @router.post("/photo")
 def upload_personal_info_photo(file: UploadFile = File(...), session: Session = Depends(get_session)) -> PersonalInfo:
+    data = read_upload(file)
     info = session.get(PersonalInfo, 1)
     if info is None:
         info = PersonalInfo(id=1)
@@ -62,7 +64,7 @@ def upload_personal_info_photo(file: UploadFile = File(...), session: Session = 
     if ext not in ALLOWED_EXTENSIONS:
         raise HTTPException(status_code=400, detail=f"Unsupported image type: {ext}")
     dest = PERSONAL_INFO_DIR / f"{uuid.uuid4()}{ext}"
-    dest.write_bytes(file.file.read())
+    dest.write_bytes(data)
 
     info.photo_path = str(dest)
     info.updated_at = datetime.now(timezone.utc)

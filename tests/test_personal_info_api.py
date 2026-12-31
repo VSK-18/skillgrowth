@@ -94,3 +94,12 @@ def test_backup_import_never_overwrites_existing_personal_info(client):
     # not overwrite it with the backup's "Original" — all-or-nothing, never
     # partial-merge (see backup_import.py's comment on this).
     assert client.get("/api/personal-info").json()["name"] == "Already set locally"
+
+
+def test_upload_photo_over_limit_keeps_existing_photo(client):
+    client.post("/api/personal-info/photo", files={"file": ("photo.jpg", b"fake-image-bytes", "image/jpeg")})
+
+    oversized = b"0" * (10 * 1024 * 1024 + 1)
+    resp = client.post("/api/personal-info/photo", files={"file": ("big.jpg", oversized, "image/jpeg")})
+    assert resp.status_code == 400
+    assert client.get("/api/personal-info/photo").content == b"fake-image-bytes"

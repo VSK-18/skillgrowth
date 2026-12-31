@@ -15,8 +15,6 @@ from app.models import Project, Settings, Skill, SkillLink
 
 router = APIRouter(prefix="/api/resume-import", tags=["resume_import"])
 
-MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024  # 10MB, matches evidence/portfolio upload limits
-
 
 def _pdf_text(data: bytes) -> str:
     # Text-only: a scanned/image-only PDF yields no text here and falls
@@ -62,9 +60,7 @@ def extract_resume(file: UploadFile = File(...), session: Session = Depends(get_
     (the resume-import UI) is responsible for reviewing the draft and
     creating rows through the existing profile/skills/learning/self-pr
     endpoints."""
-    data = file.file.read()
-    if len(data) > MAX_FILE_SIZE_BYTES:
-        raise HTTPException(status_code=400, detail=f"{file.filename}: file exceeds 10MB limit")
+    data = services.read_upload(file)
 
     ext = Path(file.filename or "").suffix.lower()
     if ext not in (".docx", ".pdf"):

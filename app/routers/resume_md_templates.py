@@ -11,7 +11,7 @@ from app.db import RESUME_MD_TEMPLATE_DIR, get_session
 from app.models import ResumeMdTemplate
 from app.resume_docx import SECTION_FORMAT_CHOICES
 from app.resume_markdown_template import render_resume_markdown_template
-from app.services import attachment_headers, select_only, validate_section_formats
+from app.services import attachment_headers, read_upload, select_only, validate_section_formats
 
 router = APIRouter(prefix="/api/resume-md-templates", tags=["resume_md_templates"])
 
@@ -35,11 +35,12 @@ def upload_resume_md_template(
 ) -> ResumeMdTemplate:
     if not (file.filename or "").lower().endswith(".md"):
         raise HTTPException(status_code=400, detail="Only .md files are supported")
+    data = read_upload(file)
 
     is_first = session.exec(select(ResumeMdTemplate)).first() is None
 
     dest = RESUME_MD_TEMPLATE_DIR / f"{uuid.uuid4()}.md"
-    dest.write_bytes(file.file.read())
+    dest.write_bytes(data)
 
     entry = ResumeMdTemplate(name=name, file_path=str(dest))
     session.add(entry)

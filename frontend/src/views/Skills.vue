@@ -1,5 +1,6 @@
 <script setup>
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
+import { confirmAction } from '../confirm.js'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -142,7 +143,7 @@ async function submit() {
 }
 
 async function remove(id) {
-  await ElMessageBox.confirm(t('skills.confirmDelete'), t('profile.confirm'))
+  if (!(await confirmAction(t('skills.confirmDelete'), t('profile.confirm')))) return
   try {
     await api.deleteSkill(id)
     await reload()
@@ -211,8 +212,9 @@ async function exportCsv() {
     </div>
   </div>
 
+  <!-- Unset proficiency/experience sort as 0, so they collect at one end instead of breaking the order. -->
   <el-table :data="skills" v-loading="loading" row-key="id" :row-class-name="rowClassName" style="width: 100%">
-    <el-table-column :label="t('skills.columnSkill')" min-width="200">
+    <el-table-column :label="t('skills.columnSkill')" prop="name" sortable min-width="200">
       <template #default="{ row }">
         {{ row.name }}
         <el-tag v-if="row.is_sample" size="small" type="info" plain class="sample-tag">
@@ -220,10 +222,10 @@ async function exportCsv() {
         </el-tag>
       </template>
     </el-table-column>
-    <el-table-column :label="t('skills.columnCategory')" width="140">
+    <el-table-column :label="t('skills.columnCategory')" prop="category" sortable width="140">
       <template #default="{ row }"><el-tag :style="tagStyle(row.category)" plain>{{ row.category }}</el-tag></template>
     </el-table-column>
-    <el-table-column :label="t('skills.columnProficiency')" width="140">
+    <el-table-column :label="t('skills.columnProficiency')" sortable :sort-by="(row) => row.proficiency ?? 0" width="140">
       <template #default="{ row }">
         <!-- The level labels are sentences, too long for a table cell: shown on hover instead. -->
         <el-tooltip :content="proficiencyTexts[row.proficiency - 1]" :disabled="!row.proficiency" placement="top">
@@ -231,16 +233,16 @@ async function exportCsv() {
         </el-tooltip>
       </template>
     </el-table-column>
-    <el-table-column :label="t('skills.columnExperience')" width="120" class-name="nowrap-col" label-class-name="nowrap-col">
+    <el-table-column :label="t('skills.columnExperience')" sortable :sort-by="(row) => row.experience_years ?? 0" width="120" class-name="nowrap-col" label-class-name="nowrap-col">
       <template #default="{ row }">{{ formatExperience(row.experience_years) }}</template>
     </el-table-column>
-    <el-table-column :label="t('skills.columnEvidence')" width="90">
+    <el-table-column :label="t('skills.columnEvidence')" prop="evidence_count" sortable width="90">
       <template #default="{ row }">{{ row.evidence_count }}</template>
     </el-table-column>
-    <el-table-column :label="t('skills.columnFirstSeen')" width="120">
+    <el-table-column :label="t('skills.columnFirstSeen')" prop="first_observed_at" sortable width="120">
       <template #default="{ row }">{{ formatDate(row.first_observed_at) }}</template>
     </el-table-column>
-    <el-table-column :label="t('skills.columnLastSeen')" width="150">
+    <el-table-column :label="t('skills.columnLastSeen')" prop="last_observed_at" sortable width="150">
       <template #default="{ row }">
         {{ formatDate(row.last_observed_at) }}
         <el-tag v-if="isStale(row)" type="warning" size="small">{{ t('skills.stale') }}</el-tag>

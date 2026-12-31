@@ -10,7 +10,7 @@ from sqlmodel import Session, select
 from app.db import RESUME_TEMPLATE_DIR, get_session
 from app.models import ResumeTemplate
 from app.resume_docx import SECTION_FORMAT_CHOICES, render_resume_docx
-from app.services import attachment_headers, select_only, validate_section_formats
+from app.services import attachment_headers, read_upload, select_only, validate_section_formats
 
 router = APIRouter(prefix="/api/resume-templates", tags=["resume_templates"])
 
@@ -34,11 +34,12 @@ def upload_resume_template(
 ) -> ResumeTemplate:
     if not (file.filename or "").lower().endswith(".docx"):
         raise HTTPException(status_code=400, detail="Only .docx files are supported")
+    data = read_upload(file)
 
     is_first = session.exec(select(ResumeTemplate)).first() is None
 
     dest = RESUME_TEMPLATE_DIR / f"{uuid.uuid4()}.docx"
-    dest.write_bytes(file.file.read())
+    dest.write_bytes(data)
 
     entry = ResumeTemplate(name=name, file_path=str(dest))
     session.add(entry)

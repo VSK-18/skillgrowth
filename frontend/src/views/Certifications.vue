@@ -1,5 +1,6 @@
 <script setup>
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
+import { confirmAction } from '../confirm.js'
 import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -109,7 +110,7 @@ async function submit() {
 }
 
 async function remove(id) {
-  await ElMessageBox.confirm(t('certifications.confirmDelete'), t('profile.confirm'))
+  if (!(await confirmAction(t('certifications.confirmDelete'), t('profile.confirm')))) return
   try {
     await api.deleteLearning(id)
     await reload()
@@ -173,7 +174,7 @@ async function submitPlanned() {
 }
 
 async function removePlanned(id) {
-  await ElMessageBox.confirm(t('plannedCertifications.confirmDelete'), t('profile.confirm'))
+  if (!(await confirmAction(t('plannedCertifications.confirmDelete'), t('profile.confirm')))) return
   try {
     await api.deletePlannedCertification(id)
     await reloadPlanned()

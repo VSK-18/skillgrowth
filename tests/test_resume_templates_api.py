@@ -83,3 +83,11 @@ def test_delete_removes_template(client, sample_docx_bytes):
     resp = client.delete(f"/api/resume-templates/{template['id']}")
     assert resp.status_code == 200
     assert client.get("/api/resume-templates").json() == []
+
+
+def test_upload_over_limit_is_rejected(client):
+    oversized = b"0" * (10 * 1024 * 1024 + 1)
+    files = {"file": ("template.docx", oversized, "application/octet-stream")}
+    resp = client.post("/api/resume-templates", data={"name": "Big"}, files=files)
+    assert resp.status_code == 400
+    assert client.get("/api/resume-templates").json() == []

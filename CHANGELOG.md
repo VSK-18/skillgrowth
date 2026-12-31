@@ -9,6 +9,24 @@ commit as the change, moved into a dated section when a release is cut).
 
 ## [Unreleased]
 
+### Added
+
+- Sort the Skills table by clicking a column header (Skill, Category,
+  Proficiency, Experience, Activity, First seen, Last seen). Skills with
+  no proficiency or experience set collect at one end. (#109)
+
+### Fixed
+
+- Cancelling or closing a confirmation dialog no longer leaves an
+  unhandled promise rejection in the browser console. (#113)
+
+### Security
+
+- Every upload endpoint now rejects files over 10MB before storing
+  anything. The skills CSV import, resume/Markdown/rirekisho template
+  uploads and the personal-info photo upload previously had no size
+  limit. (#121)
+
 ## [0.8.2] - 2026-12-31
 
 ### Added

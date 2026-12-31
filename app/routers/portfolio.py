@@ -8,10 +8,9 @@ from sqlmodel import Session, select
 
 from app.db import PORTFOLIO_DIR, get_session
 from app.models import PortfolioFile, PortfolioItem, PortfolioLink, Project
+from app.services import read_upload
 
 router = APIRouter(prefix="/api/portfolio", tags=["portfolio"])
-
-MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024  # 10MB per file
 
 # Matches what the page's own subtitle promises ("links, PDFs, spreadsheets,
 # photos"). Downloads already force Content-Disposition: attachment (see
@@ -167,10 +166,7 @@ def upload_portfolio_files(
         suffix = Path(f.filename or "").suffix.lower()
         if suffix not in ALLOWED_EXTENSIONS:
             raise HTTPException(status_code=400, detail=f"{f.filename}: unsupported file type")
-        data = f.file.read()
-        if len(data) > MAX_FILE_SIZE_BYTES:
-            raise HTTPException(status_code=400, detail=f"{f.filename}: file exceeds 10MB limit")
-        contents.append((f, data))
+        contents.append((f, read_upload(f)))
 
     created: list[PortfolioFile] = []
     for f, data in contents:

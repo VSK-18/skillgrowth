@@ -175,6 +175,10 @@ a blog post, anything worth not losing track of.
   activity count, first-seen date, last-seen date. A skill not seen in
   180+ days gets a "Stale" tag next to its last-seen date — a nudge during
   reflection, not a restriction (nothing about the skill itself changes).
+- **Sort** by clicking a column header (Skill, Category, Proficiency,
+  Experience, Activity, First seen, Last seen) — once for ascending, again
+  for descending. Skills with no proficiency or experience set collect at
+  one end.
 - **Add a skill directly** by name/category, for skills you know you have
   but haven't produced activity for yet.
 - **Import CSV** — bulk-add skills from a UTF-8 `name,category` CSV file
@@ -646,6 +650,10 @@ extension is logged and skipped rather than stopping the app. Two kinds:
 
 ## Cross-cutting
 
+- **Upload size limit** — every file upload (certificate images, portfolio
+  files, resume import, resume/rirekisho templates, the rirekisho photo,
+  skills CSV) is capped at 10MB; a larger file is rejected with an error
+  and nothing is saved.
 - **Installable (PWA)** — a web app manifest and service worker (via
   `vite-plugin-pwa`) let a mobile browser (Chrome/Safari) "Add to Home
   Screen," launching in its own standalone window with no browser UI.

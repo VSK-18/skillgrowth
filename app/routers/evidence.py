@@ -17,7 +17,6 @@ from app.routers.backup import sample_record_ids
 
 router = APIRouter(prefix="/api/evidence", tags=["evidence"])
 
-MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024  # 10MB, matches the portfolio upload limit
 
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".pdf"}
 
@@ -153,9 +152,7 @@ def add_image_evidence(
     file: UploadFile = File(...),
     session: Session = Depends(get_session),
 ) -> EvidenceResult:
-    data = file.file.read()
-    if len(data) > MAX_FILE_SIZE_BYTES:
-        raise HTTPException(status_code=400, detail=f"{file.filename}: file exceeds 10MB limit")
+    data = services.read_upload(file)
 
     ext = Path(file.filename or "upload.png").suffix.lower() or ".png"
     if ext not in ALLOWED_EXTENSIONS:
