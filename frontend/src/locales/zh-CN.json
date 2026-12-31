@@ -349,6 +349,8 @@
     "updated": "收藏已更新",
     "confirmDelete": "删除这个收藏？",
     "noEntries": "尚无收藏",
+    "filterPlaceholder": "按标题、URL 或备注筛选",
+    "noMatches": "没有匹配的收藏",
     "columnTitle": "标题",
     "columnMemo": "备注",
     "urlLabel": "URL",
