@@ -33,6 +33,14 @@ commit as the change, moved into a dated section when a release is cut).
 - If a skills CSV contains invalid UTF-8, the import error now explains
   how to save the file as CSV UTF-8 in Excel.
 
+### Security
+
+- Bump `minimatch` 11.x, used only by ESLint at development time, to
+  11.0.25 for
+  [GHSA-p9q2-3w37-w9wr](https://github.com/advisories/GHSA-p9q2-3w37-w9wr)
+  (CPU denial of service on crafted patterns). It is not part of the
+  built app or the Docker image.
+
 ## [0.8.1] - 2026-12-27
 
 ### Security
